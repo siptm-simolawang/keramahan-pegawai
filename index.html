@@ -636,55 +636,62 @@
         if (!hasValidGasEndpoint()) return;
         try {
             const url = `${GAS_ENDPOINT}?action=votes&_t=${Date.now()}`;
-            const res = await fetch(url, { redirect: 'follow' });
-            const data = await res.json();
-            if (data && data.ok) {
-                let updated = false;
+            const res = await fetch(url, { redirect: 'follow', cache: 'no-store' });
+            const text = await res.text();
+            const data = JSON.parse(text);
 
-                if (Array.isArray(data.employees) && data.employees.length > 0) {
-                    const localMap = new Map(appState.employees.map(e => [e.id, e]));
-                    appState.employees = data.employees.map((e, i) => {
-                        const prev = localMap.get(e.id) || {};
-                        return {
-                            id: e.id || prev.id || `emp_cloud_${i}`,
-                            name: e.name || prev.name || '',
-                            role: e.role || prev.role || 'Petugas Pelayanan',
-                            clusterId: e.clusterId || prev.clusterId || 'LK',
-                            username: e.username || prev.username || `user${i + 1}`,
-                            password: prev.password || '123',
-                            mustChangePassword: typeof prev.mustChangePassword === 'boolean' ? prev.mustChangePassword : true
-                        };
-                    });
-                    updated = true;
-                }
+            if (!data || !data.ok) {
+                if (showFeedback) showToast(`Cloud error: ${(data && data.error) || 'respon tidak valid'}`, 'error');
+                return;
+            }
 
-                if (Array.isArray(data.votes)) {
-                    const byId = new Map(appState.votes.map(v => [v.id, v]));
-                    data.votes.forEach(v => {
-                        if (v && v.id) byId.set(v.id, { ...byId.get(v.id), ...v });
-                    });
-                    appState.votes = Array.from(byId.values());
-                    updated = true;
-                }
+            let updated = false;
 
-                if (updated) {
-                    saveData();
-                    populateClusterFilterSelect();
-                    updatePatientQuotaUI();
-                    renderEmployeeGrid();
-                    renderManageEmployees();
-                    if (canAccessRekap() && !document.getElementById('view-rekap').classList.contains('hidden')) {
-                        renderRecap();
-                    }
-                }
+            if (Array.isArray(data.employees) && data.employees.length > 0) {
+                const localMap = new Map(appState.employees.map(e => [String(e.id), e]));
+                appState.employees = data.employees.map((e, i) => {
+                    const id = String(e.id || `emp_cloud_${i}`);
+                    const prev = localMap.get(id) || {};
+                    return {
+                        id: id,
+                        name: String(e.name || prev.name || '').trim(),
+                        role: String(e.role || prev.role || 'Petugas Pelayanan').trim(),
+                        clusterId: String(e.clusterId || prev.clusterId || 'LK').trim() || 'LK',
+                        username: String(e.username || prev.username || `user${i + 1}`).trim(),
+                        password: prev.password || '123',
+                        mustChangePassword: typeof prev.mustChangePassword === 'boolean' ? prev.mustChangePassword : true
+                    };
+                });
+                updated = true;
+            }
 
-                if (showFeedback) {
-                    const empCount = Array.isArray(data.employees) ? data.employees.length : appState.employees.length;
-                    const voteCount = Array.isArray(data.votes) ? data.votes.length : appState.votes.length;
-                    showToast(`Sinkron: ${empCount} pegawai, ${voteCount} suara.`, 'success');
+            if (Array.isArray(data.votes)) {
+                const byId = new Map(appState.votes.map(v => [String(v.id), v]));
+                data.votes.forEach(v => {
+                    if (v && v.id) byId.set(String(v.id), { ...byId.get(String(v.id)), ...v });
+                });
+                appState.votes = Array.from(byId.values());
+                updated = true;
+            }
+
+            if (updated) {
+                saveData();
+                populateClusterFilterSelect();
+                updatePatientQuotaUI();
+                renderEmployeeGrid();
+                renderManageEmployees();
+                if (canAccessRekap() && !document.getElementById('view-rekap').classList.contains('hidden')) {
+                    renderRecap();
                 }
             }
+
+            if (showFeedback) {
+                const empCount = Array.isArray(data.employees) ? data.employees.length : appState.employees.length;
+                const voteCount = Array.isArray(data.votes) ? data.votes.length : appState.votes.length;
+                showToast(`Sinkron: ${empCount} pegawai, ${voteCount} suara.`, 'success');
+            }
         } catch (err) {
+            console.warn('pullCloudVotes error:', err);
             if (showFeedback) showToast('Gagal menarik data dari Google Sheet.', 'warning');
         }
     }
