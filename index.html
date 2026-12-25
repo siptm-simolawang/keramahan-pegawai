@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Penilaian Keramahan - Puskesmas Simolawang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        emerald: { 50: '#ecfdf5', 100: '#d1fae5', 600: '#059669', 700: '#047857' },
+                        teal: { 50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #edf2f1;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            box-shadow: 0 0 40px rgba(15, 118, 110, 0.08);
+            position: relative;
+            padding-bottom: 88px;
+        }
+        .emp-card {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .emp-card:not(:disabled):active {
+            transform: scale(0.97);
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-teal-700 text-white px-4 pt-4 pb-3.5 rounded-b-3xl shadow-md">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shrink-0">
+                    <svg class="w-6 h-6 text-teal-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold leading-tight tracking-tight">Penilaian Keramahan</h1>
+                    <p class="text-xs text-teal-100 font-medium">Puskesmas Simolawang</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="openStaffAccessModal('admin')" class="h-9 px-3 rounded-full bg-white/15 hover:bg-white/25 flex items-center gap-1.5 transition text-[11px] font-bold" aria-label="Login Admin">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>Admin</span>
+                </button>
+                <button onclick="openInfoModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" aria-label="Ketentuan Penilaian">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Read-only Automatic Today Date Pill -->
+        <div class="mt-3 bg-teal-800/75 border border-teal-500/30 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 text-teal-50 font-semibold">
+                <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span id="headerTodayDate">Memuat tanggal...</span>
+            </div>
+            <span class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                Hari Ini
+            </span>
+        </div>
+
+        <!-- Badge Pengguna Aktif & Tombol Logout -->
+        <div id="header-auth-bar" class="hidden mt-2 bg-white/15 border border-white/20 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-300 shrink-0"></span>
+                <span id="header-auth-name" class="font-bold text-white truncate">Login</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openChangePasswordModal(false)" class="bg-teal-900/50 hover:bg-teal-900/70 text-teal-50 border border-white/20 text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
+                    Ganti Pass
+                </button>
+                <button onclick="logoutSession()" class="bg-white text-teal-800 hover:bg-teal-50 text-[10px] font-extrabold px-2.5 py-1 rounded-lg transition">
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="px-4 pt-4 pb-6">
+        <!-- VIEW 1: NILAI -->
+        <section id="view-nilai" class="fade-in space-y-4">
+            <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-3 gap-1">
+                <button onclick="requestRoleSwitch('pasien')" id="tab-role-pasien" class="py-2.5 px-1.5 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition bg-teal-700 text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>Pasien</span>
+                </button>
+                <button onclick="requestRoleSwitch('pegawai')" id="tab-role-pegawai" class="py-2.5 px-1.5 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition text-slate-600 hover:bg-slate-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Sesama Pegawai</span>
+                </button>
+                <button onclick="requestRoleSwitch('kapus')" id="tab-role-kapus" class="py-2.5 px-1.5 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition text-slate-600 hover:bg-slate-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span>Kepala Puskesmas</span>
+                </button>
+            </div>
+
+            <!-- Banner Kuota Pasien -->
+            <div id="pasien-quota-card" class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Kuota Penilaian Pasien</p>
+                        <p class="text-[11px] text-slate-500">1 HP maks. 1x/hari • Total maks. 5 pasien/hari</p>
+                    </div>
+                    <span id="pasien-quota-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 shrink-0">
+                        Sisa Kuota Hari Ini: 5 / 5
+                    </span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="pasien-quota-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+                <div id="pasien-quota-full-banner" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                    <svg class="w-4 h-4 text-red-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    <span id="pasien-quota-full-text">Kuota penilaian pasien hari ini sudah penuh (5/5). Terima kasih!</span>
+                </div>
+            </div>
+
+            <!-- Identitas Sesama Pegawai -->
+            <div id="pegawai-identity-card" class="hidden bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold text-emerald-900">Masuk sebagai Sesama Pegawai</p>
+                    <p id="pegawai-logged-label" class="text-xs font-extrabold text-emerald-700 truncate">-</p>
+                    <p class="text-[10px] text-emerald-700/80 mt-0.5">Akun Anda sendiri tidak dapat dinilai. Maks. 1x/bulan per rekan.</p>
+                </div>
+                <button onclick="logoutSession()" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-bold shadow-xs shrink-0">
+                    Keluar
+                </button>
+            </div>
+
+            <!-- Banner Mode Kapus -->
+            <div id="kapus-active-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-bold text-amber-900">Mode Kepala Puskesmas Aktif</p>
+                    <p class="text-[11px] text-amber-700">Klik nama pegawai untuk memberi 1 suara (maks. 1x/bulan/pegawai)</p>
+                </div>
+                <button onclick="logoutSession()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-amber-800 text-xs font-bold shadow-xs shrink-0">
+                    Keluar
+                </button>
+            </div>
+
+            <!-- Filter Klaster -->
+            <div class="space-y-1.5">
+                <div id="cluster-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Pilih Nama Petugas (1x Klik Kirim)</h2>
+                <span id="grid-count-label" class="text-[11px] font-semibold text-teal-700">0 petugas</span>
+            </div>
+
+            <div id="employee-voting-grid" class="grid grid-cols-1 gap-2.5"></div>
+        </section>
+
+        <!-- VIEW 2: REKAP (TERKUNCI NIP ADMIN & KAPUS) -->
+        <section id="view-rekap" class="hidden fade-in space-y-4">
+            <div id="rekap-denied-card" class="hidden bg-white rounded-3xl p-5 border border-amber-200 shadow-sm text-center space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-800">Akses Rekap Dibatasi</h3>
+                <p class="text-xs text-slate-500">
+                    Rekapitulasi &amp; Export Excel hanya dapat dibuka oleh NIP Admin (<code class="font-mono">197804022025211055</code>) atau Kepala Puskesmas (<code class="font-mono">196905202002212008</code>).
+                </p>
+                <div class="flex gap-2 justify-center pt-1">
+                    <button onclick="openStaffAccessModal('admin')" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Login Admin</button>
+                    <button onclick="openLoginModal('kapus')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Login Kapus</button>
+                </div>
+            </div>
+
+            <div id="rekap-content-wrap" class="space-y-4">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Pasien</p>
+                        <p id="stat-total-pasien" class="text-xl font-extrabold text-teal-700 mt-0.5">0</p>
+                        <p id="stat-pasien-days" class="text-[10px] text-slate-400">0/20 hr • max 100</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Pegawai</p>
+                        <p id="stat-total-pegawai" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                        <p class="text-[10px] text-slate-400">Max 1x/bln</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Kapus</p>
+                        <p id="stat-total-kapus" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
+                        <p class="text-[10px] text-slate-400">Max 1x/bln</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="rekap-search" oninput="renderRecap()" placeholder="Cari nama pegawai..."
+                               class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:border-teal-600 outline-none">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="month" id="rekap-month-filter" onchange="renderRecap()"
+                               class="w-36 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-600 outline-none shrink-0">
+                        <select id="rekap-cluster-filter" onchange="renderRecap()"
+                                class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:border-teal-600 outline-none">
+                            <option value="all">Semua Klaster</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <p id="rekap-target-info" class="text-[10px] text-slate-500 font-medium">Target/bln: Pasien 20 hr × 5 (100), Pegawai 1x, Kapus 1x</p>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="pullCloudVotes(true)" class="px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold">
+                                Sync
+                            </button>
+                            <button id="btn-export-rekap" onclick="exportRecapToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="recap-list-container" class="space-y-2.5"></div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <button onclick="confirmResetToday()" class="py-2.5 px-3 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">
+                        Reset Hari Ini
+                    </button>
+                    <button onclick="confirmResetAll()" class="py-2.5 px-3 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+                        Reset Semua
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: PEGAWAI (KHUSUS ADMIN) -->
+        <section id="view-pegawai" class="hidden fade-in space-y-4">
+            <div id="pegawai-denied-card" class="hidden bg-white rounded-3xl p-5 border border-teal-200 shadow-sm text-center space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-800">Akses Kelola Pegawai Dibatasi</h3>
+                <p class="text-xs text-slate-500">
+                    Pengisian data pegawai, import CSV, dan pengaturan akun hanya dapat dibuka oleh <strong>Admin</strong>.
+                </p>
+                <div class="pt-1">
+                    <button onclick="openStaffAccessModal('admin')" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Login Admin</button>
+                </div>
+            </div>
+
+            <div id="pegawai-content-wrap" class="space-y-4">
+                <div class="bg-white rounded-3xl p-4 border border-teal-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                Import Data Pegawai (CSV / Excel)
+                            </h2>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Unggah banyak pegawai sekaligus menggunakan format template CSV.</p>
+                        </div>
+                        <button type="button" onclick="downloadEmployeeTemplateCSV()"
+                                class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                            Download Template CSV
+                        </button>
+                    </div>
+
+                    <label id="csv-dropzone"
+                           class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-teal-50/40 hover:border-teal-400 cursor-pointer transition text-center">
+                        <span class="text-xs font-bold text-slate-700">Pilih file .csv atau tarik &amp; lepas di sini</span>
+                        <span class="text-[10px] text-slate-500">Kolom: Nama, Jabatan, Klaster, Username, Password, NIP</span>
+                        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCSVFileSelect(event)">
+                    </label>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-1.5">
+                        <p class="text-[11px] font-bold text-slate-700">Mode Import:</p>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                            <input type="radio" name="import-mode" value="append" checked onchange="recomputeImportPreview()" class="accent-teal-700">
+                            <span>Tambahkan (Lewati username yang sudah ada)</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                            <input type="radio" name="import-mode" value="replace" onchange="recomputeImportPreview()" class="accent-red-600">
+                            <span class="text-red-700 font-semibold">Ganti Semua Data Pegawai</span>
+                        </label>
+                    </div>
+
+                    <div id="csv-preview-box" class="hidden space-y-2.5 pt-1">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span id="csv-preview-filename" class="font-bold text-slate-700 truncate">file.csv</span>
+                            <button type="button" onclick="clearCSVImport()" class="text-red-600 font-bold hover:underline shrink-0">Hapus</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold text-emerald-700">Valid (Siap Import)</p>
+                                <p id="csv-valid-count" class="text-base font-extrabold text-emerald-800">0</p>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold text-amber-700">Dilewati / Duplikat</p>
+                                <p id="csv-skip-count" class="text-base font-extrabold text-amber-800">0</p>
+                            </div>
+                        </div>
+                        <div class="max-h-48 overflow-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-[11px] text-left border-collapse">
+                                <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                                    <tr>
+                                        <th class="px-2 py-1.5 font-bold">Nama</th>
+                                        <th class="px-2 py-1.5 font-bold">Klaster</th>
+                                        <th class="px-2 py-1.5 font-bold">Username</th>
+                                        <th class="px-2 py-1.5 font-bold">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="csv-preview-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                        <button type="button" id="csv-process-btn" onclick="processCSVImport()"
+                                class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition">
+                            Proses Import Sekarang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pengaturan Akun Kepala Puskesmas -->
+                <form onsubmit="saveKapusCredentials(event)" class="bg-amber-50/70 rounded-3xl p-4 border border-amber-200 shadow-sm space-y-2.5">
+                    <h2 class="text-xs font-bold text-amber-900 uppercase tracking-wide">Akun Login Kepala Puskesmas</h2>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="kapus-cfg-user" required placeholder="Username Kapus"
+                               class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs focus:border-amber-600 outline-none">
+                        <input type="text" id="kapus-cfg-pass" required placeholder="Password Kapus"
+                               class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs focus:border-amber-600 outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition">
+                        Simpan Akun Kepala Puskesmas
+                    </button>
+                </form>
+
+                <!-- Form Tambah Pegawai -->
+                <form onsubmit="addNewEmployee(event)" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <h2 class="text-sm font-bold text-slate-800">Tambah Pegawai Baru</h2>
+                    <input type="text" id="new-emp-name" required placeholder="Nama Lengkap & Gelar (mis: dr. Budi)"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-teal-600 outline-none">
+                    <input type="text" id="new-emp-role" required placeholder="Jabatan (mis: Perawat, Bidan, Petugas Loket)"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-teal-600 outline-none">
+                    <select id="new-emp-cluster" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:border-teal-600 outline-none"></select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="new-emp-user" required placeholder="Username login"
+                               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:border-teal-600 outline-none">
+                        <input type="text" id="new-emp-pass" required placeholder="Password login"
+                               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:border-teal-600 outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition">
+                        + Tambah ke Daftar Pegawai
+                    </button>
+                </form>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Daftar Pegawai</h3>
+                        <span id="employee-count-badge" class="text-[11px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="manage-employee-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation (Hanya tampil jika Admin / Kapus login) -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 px-4 py-2 flex items-center justify-around z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+        <button onclick="switchMainTab('nilai')" id="nav-nilai" class="flex flex-col items-center gap-1 py-1 px-5 rounded-2xl text-teal-700">
+            <div class="w-12 h-7 rounded-full bg-teal-100 flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+            </div>
+            <span class="text-[11px] font-bold">Nilai</span>
+        </button>
+        <button onclick="switchMainTab('rekap')" id="nav-rekap" class="hidden flex-col items-center gap-1 py-1 px-5 rounded-2xl text-slate-500">
+            <div class="w-12 h-7 rounded-full bg-transparent flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <span class="text-[11px] font-semibold">Rekap</span>
+        </button>
+        <button onclick="switchMainTab('pegawai')" id="nav-pegawai" class="hidden flex-col items-center gap-1 py-1 px-5 rounded-2xl text-slate-500">
+            <div class="w-12 h-7 rounded-full bg-transparent flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <span class="text-[11px] font-semibold">Pegawai</span>
+        </button>
+    </nav>
+</div>
+
+<div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] z-50 pointer-events-none flex flex-col gap-2"></div>
+
+<!-- Modal Login -->
+<div id="login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-[360px] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="text-center space-y-1">
+            <h3 id="login-modal-title" class="text-sm font-extrabold text-slate-800">Login Penilai</h3>
+            <p id="login-modal-subtitle" class="text-xs text-slate-500">Masukkan Username dan Password Anda.</p>
+        </div>
+
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Username</label>
+                <input type="text" id="login-username" required autocomplete="off" placeholder="Masukkan username"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Password</label>
+                <input type="password" id="login-password" required placeholder="Masukkan password"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none">
+            </div>
+            <div id="login-nip-wrap" class="hidden">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">NIP (Wajib untuk Admin &amp; Kapus)</label>
+                <input type="text" id="login-nip" inputmode="numeric" placeholder="Contoh: 197804022025211055"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none">
+            </div>
+            <p id="login-error-msg" class="hidden text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeLoginModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 shadow-sm">Masuk</button>
+            </div>
+        </form>
+
+        <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600">
+            <summary class="font-bold text-teal-700 cursor-pointer select-none">Lihat contoh akun login (demo)</summary>
+            <div id="login-demo-accounts" class="mt-2 space-y-1 max-h-36 overflow-y-auto pr-1"></div>
+        </details>
+    </div>
+</div>
+
+<!-- Modal Ganti Password -->
+<div id="change-password-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-[360px] shadow-2xl space-y-4">
+        <div class="text-center space-y-1">
+            <h3 id="cp-modal-title" class="text-sm font-extrabold text-slate-800">Wajib Ganti Password</h3>
+            <p id="cp-modal-subtitle" class="text-xs text-slate-500">Silakan ganti password default Anda sebelum melanjutkan.</p>
+        </div>
+        <form onsubmit="handleChangePasswordSubmit(event)" class="space-y-3">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Password Baru (min. 4 karakter)</label>
+                <input type="password" id="cp-new-password" required minlength="4" placeholder="Masukkan password baru"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-teal-600 outline-none">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+                <input type="password" id="cp-confirm-password" required minlength="4" placeholder="Ulangi password baru"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-teal-600 outline-none">
+            </div>
+            <p id="cp-error-msg" class="hidden text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+            <div class="flex flex-col gap-2 pt-1">
+                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 shadow-sm">
+                    Simpan Password Baru &amp; Lanjutkan
+                </button>
+                <button type="button" onclick="cancelChangePassword()" id="cp-cancel-btn" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                    Batal / Keluar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi -->
+<div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-[340px] shadow-2xl space-y-4">
+        <div>
+            <h3 id="confirm-title" class="text-sm font-bold text-slate-800">Konfirmasi</h3>
+            <p id="confirm-message" class="text-xs text-slate-600 mt-1">Apakah Anda yakin?</p>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+            <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Info -->
+<div id="info-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-[360px] shadow-2xl space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-bold text-slate-800">Aturan Penilaian 1x Klik</h3>
+            <button onclick="closeInfoModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-2 list-disc pl-4">
+            <li><strong>Pasien:</strong> 1 HP maks. 1x/hari, kuota total maks. 5/hari.</li>
+            <li><strong>Sesama Pegawai:</strong> Login user/pass, maks. 1x/bulan per rekan.</li>
+            <li><strong>Kepala Puskesmas:</strong> Login user/pass + NIP <code>196905202002212008</code>.</li>
+            <li><strong>Kelola Pegawai:</strong> Hanya dapat diakses oleh Admin.</li>
+            <li><strong>Rekap &amp; Export Excel:</strong> Hanya untuk NIP Admin <code>197804022025211055</code> atau Kapus <code>196905202002212008</code>.</li>
+        </ul>
+        <button onclick="closeInfoModal()" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-xs font-bold">Mengerti</button>
+    </div>
+</div>
+
+<script>
+    const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzaNx9M6ePv8ypl0NVqx6VvJQK2lftfMEj_bAyQckAWQzZhkZ880TeqGOU_B9ZhGZPq/exec';
+    const CLIENT_VERSION = 'keramahan_2_admin_v2_4_excel';
+
+    const STORAGE_KEY = 'simolawang_onetap_auth_v4';
+    const DEVICE_ID_KEY = 'simolawang_device_id_v1';
+    const MAX_PATIENT_PER_DAY = 5;
+    const TARGET_PATIENT_DAYS_PER_MONTH = 20;
+    const TARGET_PATIENT_PER_MONTH = MAX_PATIENT_PER_DAY * TARGET_PATIENT_DAYS_PER_MONTH;
+
+    const REKAP_AUTHORIZED_USERS = {
+        '197804022025211055': { role: 'admin', label: 'Admin' },
+        '196905202002212008': { role: 'kapus', label: 'Kepala Puskesmas' }
+    };
+
+    const CLUSTERS = [
+        { id: 'all', label: 'Semua' },
+        { id: 'K1', label: 'Klaster 1 (Manajemen)' },
+        { id: 'K2', label: 'Klaster 2 (Ibu & Anak)' },
+        { id: 'K3', label: 'Klaster 3 (Usia Produktif & Lansia)' },
+        { id: 'K4', label: 'Klaster 4 (P2P & Kesling)' },
+        { id: 'LK', label: 'Lintas Klaster' }
+    ];
+
+    const DEFAULT_ADMIN_AUTH = { username: 'admin', password: '123', nip: '197804022025211055', mustChangePassword: true };
+    const DEFAULT_KAPUS_AUTH = { username: 'kapus', password: 'kapus123', nip: '196905202002212008', mustChangePassword: true };
+
+    const DEFAULT_EMPLOYEES = [
+        { id: 'emp1', name: 'Siti Rahmawati, S.KM', role: 'Kasubag Tata Usaha', clusterId: 'K1', username: 'siti', password: '123', mustChangePassword: true },
+        { id: 'emp2', name: 'dr. Rina Wijaya', role: 'Dokter Klaster Ibu & Anak', clusterId: 'K2', username: 'rina', password: '123', mustChangePassword: true },
+        { id: 'emp3', name: 'Bdn. Nurul Hidayah', role: 'Bidan Koordinator', clusterId: 'K2', username: 'nurul', password: '123', mustChangePassword: true },
+        { id: 'emp4', name: 'dr. Hendra Pratama', role: 'Dokter Umum', clusterId: 'K3', username: 'hendra', password: '123', mustChangePassword: true },
+        { id: 'emp5', name: 'Rizky Amelia, S.Kep.Ns', role: 'Perawat Lansia', clusterId: 'K3', username: 'rizky', password: '123', mustChangePassword: true },
+        { id: 'emp6', name: 'Ahmad Fauzi, S.Kep.Ns', role: 'Perawat P2P', clusterId: 'K4', username: 'ahmad', password: '123', mustChangePassword: true },
+        { id: 'emp7', name: 'Dewi Lestari, A.Md.Farm', role: 'Petugas Farmasi', clusterId: 'LK', username: 'dewi', password: '123', mustChangePassword: true },
+        { id: 'emp8', name: 'Agus Santoso', role: 'Petugas Pendaftaran', clusterId: 'LK', username: 'agus', password: '123', mustChangePassword: true }
+    ];
+
+    let appState = {
+        employees: [],
+        votes: [],
+        adminAuth: { ...DEFAULT_ADMIN_AUTH },
+        kapusAuth: { ...DEFAULT_KAPUS_AUTH }
+    };
+
+    let currentRole = 'pasien';
+    let selectedCluster = 'all';
+    let pendingLoginRole = null;
+    let loggedInEmployee = null;
+    let currentSession = null;
+    let isForcedPasswordChange = false;
+    let pendingPasswordChangeTarget = null;
+    let confirmCallback = null;
+    let parsedCSVRows = [];
+    let currentCSVFileName = '';
+
+    function hasValidGasEndpoint() {
+        return typeof GAS_ENDPOINT === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(GAS_ENDPOINT.trim());
+    }
+
+    async function postToCloud(payload) {
+        if (!hasValidGasEndpoint()) return null;
+        try {
+            const res = await fetch(GAS_ENDPOINT, {
+                method: 'POST',
+                mode: 'cors',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ ...payload, clientVersion: CLIENT_VERSION })
+            });
+            const text = await res.text();
+            let data = null;
+            try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+            if (!res.ok || (data && data.ok === false)) {
+                console.warn('GAS POST gagal:', res.status, data);
+                showToast(`Cloud gagal: ${(data && data.error) || res.status}`, 'error');
+            }
+            return data;
+        } catch (err) {
+            console.warn('Gagal sinkron ke cloud, tersimpan lokal:', err);
+            showToast('Gagal kirim ke Google Sheet (tersimpan lokal).', 'warning');
+            return null;
+        }
+    }
+
+    async function syncVoteToCloud(vote, emp) {
+        return postToCloud({
+            action: 'vote',
+            vote: {
+                ...vote,
+                monthKey: (vote.dateKey || '').slice(0, 7),
+                targetEmpName: emp ? emp.name : '',
+                clusterId: emp ? emp.clusterId : ''
+            }
+        });
+    }
+
+    async function syncEmployeesToCloud() {
+        return postToCloud({
+            action: 'syncEmployees',
+            employees: appState.employees.map(e => ({
+                id: e.id, name: e.name, role: e.role, clusterId: e.clusterId, username: e.username
+            }))
+        });
+    }
+
+    async function pullCloudVotes(showFeedback = false) {
+        if (!hasValidGasEndpoint()) return;
+        try {
+            const url = `${GAS_ENDPOINT}?action=votes&_t=${Date.now()}`;
+            const res = await fetch(url, { redirect: 'follow' });
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.votes)) {
+                const byId = new Map(appState.votes.map(v => [v.id, v]));
+                data.votes.forEach(v => {
+                    if (v && v.id) byId.set(v.id, { ...byId.get(v.id), ...v });
+                });
+                appState.votes = Array.from(byId.values());
+                saveData();
+                updatePatientQuotaUI();
+                renderEmployeeGrid();
+                if (canAccessRekap() && !document.getElementById('view-rekap').classList.contains('hidden')) {
+                    renderRecap();
+                }
+                if (showFeedback) showToast(`Sinkronisasi ${data.votes.length} data dari Sheet.`, 'success');
+            }
+        } catch (err) {
+            if (showFeedback) showToast('Gagal menarik data dari Google Sheet.', 'warning');
+        }
+    }
+
+    function normalizeNip(nip) {
+        return String(nip || '').replace(/\D+/g, '').trim();
+    }
+
+    function canAccessRekap(session = currentSession) {
+        if (!session) return false;
+        const nip = normalizeNip(session.nip);
+        const entry = REKAP_AUTHORIZED_USERS[nip];
+        return Boolean(entry && session.role === entry.role);
+    }
+
+    function canAccessPegawai(session = currentSession) {
+        return Boolean(session && session.role === 'admin' && canAccessRekap(session));
+    }
+
+    function syncAccessUI() {
+        const allowRekap = canAccessRekap();
+        const allowPegawai = canAccessPegawai();
+        const bottomNav = document.getElementById('bottom-nav');
+        const navRekap = document.getElementById('nav-rekap');
+        const navPegawai = document.getElementById('nav-pegawai');
+
+        const rekapDeniedCard = document.getElementById('rekap-denied-card');
+        const rekapContentWrap = document.getElementById('rekap-content-wrap');
+        const exportBtn = document.getElementById('btn-export-rekap');
+
+        const pegawaiDeniedCard = document.getElementById('pegawai-denied-card');
+        const pegawaiContentWrap = document.getElementById('pegawai-content-wrap');
+
+        if (bottomNav) bottomNav.classList.toggle('hidden', !allowRekap && !allowPegawai);
+
+        if (navRekap) navRekap.classList.toggle('hidden', !allowRekap);
+        if (navPegawai) navPegawai.classList.toggle('hidden', !allowPegawai);
+
+        if (rekapDeniedCard) rekapDeniedCard.classList.toggle('hidden', allowRekap);
+        if (rekapContentWrap) rekapContentWrap.classList.toggle('hidden', !allowRekap);
+        if (exportBtn) exportBtn.disabled = !allowRekap;
+
+        if (pegawaiDeniedCard) pegawaiDeniedCard.classList.toggle('hidden', allowPegawai);
+        if (pegawaiContentWrap) pegawaiContentWrap.classList.toggle('hidden', !allowPegawai);
+
+        if (!allowRekap && !document.getElementById('view-rekap').classList.contains('hidden')) {
+            switchMainTab('nilai');
+        }
+        if (!allowPegawai && !document.getElementById('view-pegawai').classList.contains('hidden')) {
+            switchMainTab('nilai');
+        }
+    }
+
+    function getTodayDateKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayFormattedID() {
+        return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function getCurrentMonthKey() {
+        return getTodayDateKey().slice(0, 7);
+    }
+
+    function getSelectedMonthKey() {
+        const el = document.getElementById('rekap-month-filter');
+        return (el && el.value) ? el.value : getCurrentMonthKey();
+    }
+
+    function getDeviceId() {
+        try {
+            let devId = localStorage.getItem(DEVICE_ID_KEY);
+            if (!devId) {
+                devId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem(DEVICE_ID_KEY, devId);
+            }
+            return devId;
+        } catch (e) {
+            return 'dev_fallback';
+        }
+    }
+
+    function hasDeviceVotedPatientToday() {
+        const today = getTodayDateKey();
+        const devId = getDeviceId();
+        return appState.votes.some(v => v.role === 'pasien' && v.dateKey === today && v.deviceId === devId);
+    }
+
+    function getClusterLabel(clusterId) {
+        return (CLUSTERS.find(c => c.id === clusterId) || { label: clusterId }).label;
+    }
+
+    function loadData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                appState.employees = Array.isArray(parsed.employees) && parsed.employees.length > 0
+                    ? parsed.employees.map((e, i) => ({
+                        ...e,
+                        username: e.username || ('user' + (i + 1)),
+                        password: e.password || '123',
+                        mustChangePassword: typeof e.mustChangePassword === 'boolean' ? e.mustChangePassword : true
+                    }))
+                    : [...DEFAULT_EMPLOYEES];
+                appState.votes = Array.isArray(parsed.votes) ? parsed.votes : [];
+                appState.adminAuth = { ...DEFAULT_ADMIN_AUTH, ...(parsed.adminAuth || {}), nip: DEFAULT_ADMIN_AUTH.nip };
+                appState.kapusAuth = { ...DEFAULT_KAPUS_AUTH, ...(parsed.kapusAuth || {}), nip: DEFAULT_KAPUS_AUTH.nip };
+            } else {
+                appState.employees = [...DEFAULT_EMPLOYEES];
+                appState.votes = [];
+                appState.adminAuth = { ...DEFAULT_ADMIN_AUTH };
+                appState.kapusAuth = { ...DEFAULT_KAPUS_AUTH };
+                saveData();
+            }
+        } catch (e) {
+            appState.employees = [...DEFAULT_EMPLOYEES];
+            appState.votes = [];
+            appState.adminAuth = { ...DEFAULT_ADMIN_AUTH };
+            appState.kapusAuth = { ...DEFAULT_KAPUS_AUTH };
+        }
+    }
+
+    function saveData() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+    }
+
+    function initApp() {
+        loadData();
+        document.getElementById('headerTodayDate').textContent = getTodayFormattedID();
+        const monthInput = document.getElementById('rekap-month-filter');
+        if (monthInput && !monthInput.value) monthInput.value = getCurrentMonthKey();
+        populateClusterFilterSelect();
+        renderClusterChips();
+        updateRoleUI();
+        syncAccessUI();
+        renderManageEmployees();
+        setupCSVDropzone();
+        pullCloudVotes(false);
+    }
+
+    function switchMainTab(tab) {
+        if (tab === 'rekap' && !canAccessRekap()) {
+            showToast('Akses rekap hanya untuk NIP Admin & Kepala Puskesmas.', 'warning');
+            openStaffAccessModal('admin');
+            return;
+        }
+        if (tab === 'pegawai' && !canAccessPegawai()) {
+            showToast('Akses kelola pegawai hanya untuk Admin.', 'warning');
+            openStaffAccessModal('admin');
+            return;
+        }
+        ['nilai', 'rekap', 'pegawai'].forEach(t => {
+            document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+            const btn = document.getElementById(`nav-${t}`);
+            if (!btn) return;
+            const pill = btn.querySelector('div');
+            const label = btn.querySelector('span');
+            if (t === tab) {
+                btn.className = btn.className.replace('text-slate-500', 'text-teal-700');
+                pill.className = 'w-12 h-7 rounded-full bg-teal-100 flex items-center justify-center transition';
+                label.className = 'text-[11px] font-bold';
+            } else {
+                btn.className = btn.className.replace('text-teal-700', 'text-slate-500');
+                pill.className = 'w-12 h-7 rounded-full bg-transparent flex items-center justify-center transition';
+                label.className = 'text-[11px] font-semibold';
+            }
+        });
+        if (tab === 'rekap') { pullCloudVotes(false); renderRecap(); }
+        if (tab === 'pegawai') renderManageEmployees();
+        if (tab === 'nilai') updateRoleUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function requestRoleSwitch(role) {
+        if (role === 'pasien') { currentRole = 'pasien'; updateRoleUI(); return; }
+        if (role === 'pegawai') {
+            if (loggedInEmployee && currentSession?.role === 'pegawai') { currentRole = 'pegawai'; updateRoleUI(); }
+            else openLoginModal('pegawai');
+            return;
+        }
+        if (role === 'kapus') {
+            if (currentSession?.role === 'kapus' && canAccessRekap(currentSession)) { currentRole = 'kapus'; updateRoleUI(); }
+            else openLoginModal('kapus');
+        }
+    }
+
+    function openStaffAccessModal(role) { openLoginModal(role); }
+
+    function updateRoleUI() {
+        ['pasien', 'pegawai', 'kapus'].forEach(r => {
+            const btn = document.getElementById(`tab-role-${r}`);
+            btn.className = r === currentRole
+                ? 'py-2.5 px-1.5 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition bg-teal-700 text-white shadow-sm'
+                : 'py-2.5 px-1.5 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition text-slate-600 hover:bg-slate-100';
+        });
+
+        document.getElementById('pasien-quota-card').classList.toggle('hidden', currentRole !== 'pasien');
+        document.getElementById('pegawai-identity-card').classList.toggle('hidden', currentRole !== 'pegawai');
+        document.getElementById('kapus-active-banner').classList.toggle('hidden', currentRole !== 'kapus');
+
+        const authBar = document.getElementById('header-auth-bar');
+        const authName = document.getElementById('header-auth-name');
+        if (currentSession?.role === 'admin') {
+            authBar.classList.remove('hidden');
+            authName.textContent = `Admin (NIP ${currentSession.nip})`;
+        } else if (currentSession?.role === 'kapus') {
+            authBar.classList.remove('hidden');
+            authName.textContent = `Kapus (NIP ${currentSession.nip})`;
+        } else if (currentRole === 'pegawai' && loggedInEmployee) {
+            authBar.classList.remove('hidden');
+            authName.textContent = `Pegawai: ${loggedInEmployee.name}`;
+            document.getElementById('pegawai-logged-label').textContent = `${loggedInEmployee.name} (@${loggedInEmployee.username})`;
+        } else {
+            authBar.classList.add('hidden');
+        }
+
+        updatePatientQuotaUI();
+        renderEmployeeGrid();
+        syncAccessUI();
+    }
+
+    function openLoginModal(role) {
+        pendingLoginRole = role;
+        const title = document.getElementById('login-modal-title');
+        const subtitle = document.getElementById('login-modal-subtitle');
+        const err = document.getElementById('login-error-msg');
+        const nipWrap = document.getElementById('login-nip-wrap');
+        const demoBox = document.getElementById('login-demo-accounts');
+
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-nip').value = '';
+        err.classList.add('hidden');
+
+        if (role === 'admin') {
+            nipWrap.classList.remove('hidden');
+            title.textContent = 'Login Admin';
+            subtitle.textContent = 'Masukkan username, password, dan NIP Admin.';
+            demoBox.innerHTML = `<div class="flex justify-between py-1"><span><strong>Admin</strong></span><span class="font-mono text-teal-700">${appState.adminAuth.username} / ${appState.adminAuth.password} • ${appState.adminAuth.nip}</span></div>`;
+        } else if (role === 'kapus') {
+            nipWrap.classList.remove('hidden');
+            title.textContent = 'Login Kepala Puskesmas';
+            subtitle.textContent = 'Masukkan username, password, dan NIP Kapus.';
+            demoBox.innerHTML = `<div class="flex justify-between py-1"><span><strong>Kapus</strong></span><span class="font-mono text-teal-700">${appState.kapusAuth.username} / ${appState.kapusAuth.password} • ${appState.kapusAuth.nip}</span></div>`;
+        } else {
+            nipWrap.classList.add('hidden');
+            title.textContent = 'Login Sesama Pegawai';
+            subtitle.textContent = 'Masuk menggunakan akun pegawai Anda.';
+            demoBox.innerHTML = appState.employees.map(e => `
+                <div class="flex justify-between gap-2 py-1 border-b border-slate-200/70 last:border-b-0">
+                    <span class="truncate">${e.name}</span>
+                    <span class="font-mono text-teal-700 shrink-0">${e.username} / ${e.password}</span>
+                </div>
+            `).join('');
+        }
+
+        const modal = document.getElementById('login-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('login-username').focus(), 100);
+    }
+
+    function closeLoginModal() {
+        const modal = document.getElementById('login-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingLoginRole = null;
+    }
+
+    function handleLoginSubmit(e) {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        const nip = normalizeNip(document.getElementById('login-nip').value);
+        const err = document.getElementById('login-error-msg');
+
+        if (pendingLoginRole === 'admin') {
+            if (REKAP_AUTHORIZED_USERS[nip]?.role !== 'admin') {
+                err.textContent = 'NIP Admin tidak terdaftar untuk akses admin.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (username === appState.adminAuth.username && password === appState.adminAuth.password) {
+                closeLoginModal();
+                currentSession = { role: 'admin', nip, username };
+                if (appState.adminAuth.mustChangePassword) {
+                    pendingPasswordChangeTarget = { role: 'admin' };
+                    openChangePasswordModal(true);
+                } else {
+                    syncAccessUI(); updateRoleUI(); switchMainTab('pegawai');
+                    showToast('Berhasil login Admin.', 'success');
+                }
+            } else { err.textContent = 'Username atau password Admin salah.'; err.classList.remove('hidden'); }
+            return;
+        }
+
+        if (pendingLoginRole === 'kapus') {
+            if (REKAP_AUTHORIZED_USERS[nip]?.role !== 'kapus') {
+                err.textContent = 'NIP Kepala Puskesmas tidak sesuai.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (username === appState.kapusAuth.username && password === appState.kapusAuth.password) {
+                closeLoginModal();
+                currentSession = { role: 'kapus', nip, username };
+                if (appState.kapusAuth.mustChangePassword) {
+                    pendingPasswordChangeTarget = { role: 'kapus' };
+                    openChangePasswordModal(true);
+                } else {
+                    currentRole = 'kapus'; updateRoleUI();
+                    showToast('Berhasil login sebagai Kepala Puskesmas.', 'success');
+                }
+            } else { err.textContent = 'Username atau password Kepala Puskesmas salah.'; err.classList.remove('hidden'); }
+            return;
+        }
+
+        if (pendingLoginRole === 'pegawai') {
+            const found = appState.employees.find(emp => emp.username.toLowerCase() === username.toLowerCase() && emp.password === password);
+            if (found) {
+                closeLoginModal();
+                if (found.mustChangePassword) {
+                    pendingPasswordChangeTarget = { role: 'pegawai', employeeId: found.id };
+                    openChangePasswordModal(true);
+                } else {
+                    loggedInEmployee = found;
+                    currentSession = { role: 'pegawai', username: found.username };
+                    currentRole = 'pegawai';
+                    updateRoleUI();
+                    showToast(`Selamat datang, ${found.name}!`, 'success');
+                }
+            } else { err.textContent = 'Username atau password pegawai tidak cocok.'; err.classList.remove('hidden'); }
+        }
+    }
+
+    function openChangePasswordModal(forced = false) {
+        isForcedPasswordChange = forced;
+        if (!forced) {
+            if (currentSession?.role === 'admin') pendingPasswordChangeTarget = { role: 'admin' };
+            else if (currentSession?.role === 'kapus') pendingPasswordChangeTarget = { role: 'kapus' };
+            else if (currentRole === 'pegawai' && loggedInEmployee) pendingPasswordChangeTarget = { role: 'pegawai', employeeId: loggedInEmployee.id };
+            else return;
+        }
+        document.getElementById('cp-new-password').value = '';
+        document.getElementById('cp-confirm-password').value = '';
+        document.getElementById('cp-error-msg').classList.add('hidden');
+        document.getElementById('cp-modal-title').textContent = forced ? 'Wajib Ganti Password' : 'Ganti Password Saya';
+        document.getElementById('cp-cancel-btn').textContent = forced ? 'Batal / Keluar' : 'Batal';
+        const modal = document.getElementById('change-password-modal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        setTimeout(() => document.getElementById('cp-new-password').focus(), 100);
+    }
+
+    function closeChangePasswordModal() {
+        const modal = document.getElementById('change-password-modal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        pendingPasswordChangeTarget = null; isForcedPasswordChange = false;
+    }
+
+    function cancelChangePassword() {
+        const wasForced = isForcedPasswordChange;
+        closeChangePasswordModal();
+        if (wasForced) logoutSession();
+    }
+
+    function handleChangePasswordSubmit(e) {
+        e.preventDefault();
+        const newPass = document.getElementById('cp-new-password').value.trim();
+        const confirmPass = document.getElementById('cp-confirm-password').value.trim();
+        const err = document.getElementById('cp-error-msg');
+        if (newPass.length < 4 || newPass !== confirmPass || !pendingPasswordChangeTarget) {
+            err.textContent = newPass.length < 4 ? 'Password minimal 4 karakter.' : 'Konfirmasi password tidak cocok.';
+            err.classList.remove('hidden'); return;
+        }
+        const target = pendingPasswordChangeTarget;
+        if (target.role === 'admin') {
+            if (newPass === appState.adminAuth.password) { err.textContent = 'Tidak boleh sama dengan password lama.'; err.classList.remove('hidden'); return; }
+            appState.adminAuth.password = newPass; appState.adminAuth.mustChangePassword = false; saveData();
+            closeChangePasswordModal(); updateRoleUI(); switchMainTab('pegawai'); showToast('Password Admin diperbarui.', 'success');
+        } else if (target.role === 'kapus') {
+            if (newPass === appState.kapusAuth.password) { err.textContent = 'Tidak boleh sama dengan password lama.'; err.classList.remove('hidden'); return; }
+            appState.kapusAuth.password = newPass; appState.kapusAuth.mustChangePassword = false; saveData();
+            currentRole = 'kapus'; closeChangePasswordModal(); updateRoleUI(); showToast('Password Kapus diperbarui.', 'success');
+        } else {
+            const emp = appState.employees.find(x => x.id === target.employeeId);
+            if (!emp) return;
+            if (newPass === emp.password) { err.textContent = 'Tidak boleh sama dengan password lama.'; err.classList.remove('hidden'); return; }
+            emp.password = newPass; emp.mustChangePassword = false; saveData();
+            loggedInEmployee = emp; currentSession = { role: 'pegawai', username: emp.username }; currentRole = 'pegawai';
+            closeChangePasswordModal(); updateRoleUI(); renderManageEmployees(); showToast(`Password diperbarui. Selamat datang, ${emp.name}.`, 'success');
+        }
+    }
+
+    function logoutSession() {
+        loggedInEmployee = null; currentSession = null; currentRole = 'pasien';
+        switchMainTab('nilai'); updateRoleUI(); showToast('Anda telah keluar. Kembali ke mode Pasien.', 'warning');
+    }
+
+    function getTodayPatientVotesCount() {
+        const today = getTodayDateKey();
+        return appState.votes.filter(v => v.role === 'pasien' && v.dateKey === today).length;
+    }
+
+    function updatePatientQuotaUI() {
+        const used = getTodayPatientVotesCount();
+        const remaining = Math.max(0, MAX_PATIENT_PER_DAY - used);
+        const deviceAlreadyVoted = hasDeviceVotedPatientToday();
+        const badge = document.getElementById('pasien-quota-badge');
+        const bar = document.getElementById('pasien-quota-bar');
+        const fullBanner = document.getElementById('pasien-quota-full-banner');
+        const fullText = document.getElementById('pasien-quota-full-text');
+
+        badge.textContent = `Sisa Kuota Hari Ini: ${remaining} / ${MAX_PATIENT_PER_DAY}`;
+        bar.style.width = `${(remaining / MAX_PATIENT_PER_DAY) * 100}%`;
+
+        if (remaining === 0) {
+            fullText.textContent = 'Kuota penilaian pasien hari ini sudah penuh (5/5). Terima kasih!';
+            fullBanner.classList.remove('hidden');
+        } else if (deviceAlreadyVoted) {
+            fullText.textContent = 'HP ini sudah melakukan 1x penilaian pasien hari ini. Silakan kembali besok.';
+            fullBanner.classList.remove('hidden');
+        } else {
+            fullBanner.classList.add('hidden');
+        }
+    }
+
+    function renderClusterChips() {
+        const container = document.getElementById('cluster-chips');
+        container.innerHTML = '';
+        CLUSTERS.forEach(c => {
+            const active = selectedCluster === c.id;
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.onclick = () => { selectedCluster = c.id; renderClusterChips(); renderEmployeeGrid(); };
+            chip.className = active
+                ? 'px-3.5 py-2 rounded-full text-xs font-bold bg-teal-700 text-white shadow-sm whitespace-nowrap shrink-0 transition'
+                : 'px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap shrink-0 transition';
+            chip.textContent = c.label;
+            container.appendChild(chip);
+        });
+    }
+
+    function populateClusterFilterSelect() {
+        const recapSel = document.getElementById('rekap-cluster-filter');
+        const newEmpSel = document.getElementById('new-emp-cluster');
+        recapSel.innerHTML = '<option value="all">Semua Klaster</option>';
+        newEmpSel.innerHTML = '';
+        CLUSTERS.filter(c => c.id !== 'all').forEach(c => {
+            recapSel.innerHTML += `<option value="${c.id}">${c.label}</option>`;
+            newEmpSel.innerHTML += `<option value="${c.id}">${c.label}</option>`;
+        });
+    }
+
+    function renderEmployeeGrid() {
+        const grid = document.getElementById('employee-voting-grid');
+        grid.innerHTML = '';
+        const monthKey = getCurrentMonthKey();
+        const patientQuotaFull = currentRole === 'pasien' && getTodayPatientVotesCount() >= MAX_PATIENT_PER_DAY;
+        const deviceBlocked = currentRole === 'pasien' && hasDeviceVotedPatientToday();
+        const raterEmpId = loggedInEmployee ? loggedInEmployee.id : '';
+        const list = appState.employees.filter(emp => selectedCluster === 'all' || emp.clusterId === selectedCluster);
+        document.getElementById('grid-count-label').textContent = `${list.length} petugas`;
+
+        if (list.length === 0) {
+            grid.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-center text-xs text-slate-500">Belum ada petugas pada klaster ini.</div>';
+            return;
+        }
+
+        list.forEach(emp => {
+            const isSelf = currentRole === 'pegawai' && raterEmpId === emp.id;
+            let alreadyVoted = false;
+            if (currentRole === 'pegawai' && raterEmpId && !isSelf) {
+                alreadyVoted = appState.votes.some(v => v.role === 'pegawai' && v.raterId === raterEmpId && v.targetEmpId === emp.id && (v.dateKey || '').startsWith(monthKey));
+            } else if (currentRole === 'kapus') {
+                alreadyVoted = appState.votes.some(v => v.role === 'kapus' && v.targetEmpId === emp.id && (v.dateKey || '').startsWith(monthKey));
+            }
+            const isDisabled = patientQuotaFull || deviceBlocked || alreadyVoted || isSelf;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = isDisabled;
+            btn.onclick = () => submitOneTapVote(emp.id);
+            btn.className = isDisabled
+                ? 'emp-card w-full text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3 opacity-70 cursor-not-allowed'
+                : 'emp-card w-full text-left bg-white hover:bg-teal-50/40 border border-slate-200 hover:border-teal-300 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3';
+            const initials = emp.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase().replace(/[^A-Z]/g, '');
+            const badge = isSelf ? '<span class="shrink-0 bg-slate-200 text-slate-600 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Akun Anda</span>'
+                : alreadyVoted ? '<span class="shrink-0 bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Sudah Dinilai</span>'
+                : patientQuotaFull ? '<span class="shrink-0 bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Penuh</span>'
+                : deviceBlocked ? '<span class="shrink-0 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">1x/HP</span>'
+                : '<span class="shrink-0 bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs">Nilai</span>';
+            btn.innerHTML = `
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl ${isDisabled ? 'bg-slate-200 text-slate-500' : 'bg-teal-100 text-teal-800'} font-extrabold text-sm flex items-center justify-center shrink-0">${initials || 'P'}</div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-slate-800 truncate">${emp.name}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${emp.role}</p>
+                        <span class="inline-block mt-1 text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-100 px-2 py-0.5 rounded-md">${getClusterLabel(emp.clusterId)}</span>
+                    </div>
+                </div>${badge}`;
+            grid.appendChild(btn);
+        });
+    }
+
+    function submitOneTapVote(targetEmpId) {
+        const emp = appState.employees.find(e => e.id === targetEmpId);
+        if (!emp) return;
+        const today = getTodayDateKey();
+        const monthKey = today.slice(0, 7);
+        let raterId = 'PASIEN';
+
+        if (currentRole === 'pasien') {
+            if (getTodayPatientVotesCount() >= MAX_PATIENT_PER_DAY) return showToast('Kuota pasien hari ini penuh (5/5).', 'error');
+            if (hasDeviceVotedPatientToday()) return showToast('1 HP maksimal 1x penilaian pasien per hari.', 'warning');
+            raterId = 'PASIEN_' + (getTodayPatientVotesCount() + 1);
+        } else if (currentRole === 'pegawai') {
+            if (!loggedInEmployee) return openLoginModal('pegawai');
+            if (loggedInEmployee.id === targetEmpId) return showToast('Tidak dapat menilai diri sendiri.', 'error');
+            if (appState.votes.some(v => v.role === 'pegawai' && v.raterId === loggedInEmployee.id && v.targetEmpId === targetEmpId && (v.dateKey || '').startsWith(monthKey))) {
+                return showToast('Sudah Anda nilai bulan ini (maks. 1x/bulan).', 'warning');
+            }
+            raterId = loggedInEmployee.id;
+        } else if (currentRole === 'kapus') {
+            if (currentSession?.role !== 'kapus' || !canAccessRekap(currentSession)) return openLoginModal('kapus');
+            if (appState.votes.some(v => v.role === 'kapus' && v.targetEmpId === targetEmpId && (v.dateKey || '').startsWith(monthKey))) {
+                return showToast('Sudah dinilai Kapus bulan ini (maks. 1x/bulan).', 'warning');
+            }
+            raterId = 'KAPUS';
+        }
+
+        const voteId = 'vt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const newVote = {
+            id: voteId, dateKey: today, role: currentRole, raterId,
+            deviceId: currentRole === 'pasien' ? getDeviceId() : undefined,
+            targetEmpId, timestamp: new Date().toISOString()
+        };
+        appState.votes.push(newVote);
+        saveData();
+        updatePatientQuotaUI();
+        renderEmployeeGrid();
+        syncVoteToCloud(newVote, emp);
+        showUndoToast(`Berhasil! Penilaian untuk ${emp.name} terkirim`, voteId);
+    }
+
+    function undoVote(voteId, toastEl) {
+        const idx = appState.votes.findIndex(v => v.id === voteId);
+        if (idx !== -1) {
+            appState.votes.splice(idx, 1);
+            saveData();
+            updatePatientQuotaUI();
+            renderEmployeeGrid();
+            renderRecap();
+            postToCloud({ action: 'deleteVote', id: voteId });
+        }
+        if (toastEl) toastEl.remove();
+        showToast('Penilaian dibatalkan.', 'warning');
+    }
+
+    function getEmployeeVoteStats(empId, monthKey = getSelectedMonthKey()) {
+        const list = appState.votes.filter(v => v.targetEmpId === empId && (v.dateKey || '').startsWith(monthKey));
+        const pasienVotes = list.filter(v => v.role === 'pasien');
+        const pasien = pasienVotes.length;
+        const pasienDays = new Set(pasienVotes.map(v => v.dateKey)).size;
+        const pegawai = list.filter(v => v.role === 'pegawai').length;
+        const kapus = list.filter(v => v.role === 'kapus').length;
+        return { pasien, pasienDays, pegawai, kapus, total: pasien + pegawai + kapus };
+    }
+
+    function renderRecap() {
+        syncAccessUI();
+        if (!canAccessRekap()) return;
+        const monthKey = getSelectedMonthKey();
+        const monthVotes = appState.votes.filter(v => (v.dateKey || '').startsWith(monthKey));
+        const monthPatientVotes = monthVotes.filter(v => v.role === 'pasien');
+        const activePatientDays = new Set(monthPatientVotes.map(v => v.dateKey)).size;
+
+        document.getElementById('stat-total-pasien').textContent = monthPatientVotes.length;
+        document.getElementById('stat-pasien-days').textContent = `${activePatientDays}/${TARGET_PATIENT_DAYS_PER_MONTH} hr • max ${TARGET_PATIENT_PER_MONTH}`;
+        document.getElementById('stat-total-pegawai').textContent = monthVotes.filter(v => v.role === 'pegawai').length;
+        document.getElementById('stat-total-kapus').textContent = monthVotes.filter(v => v.role === 'kapus').length;
+
+        const search = document.getElementById('rekap-search').value.trim().toLowerCase();
+        const clusterFilter = document.getElementById('rekap-cluster-filter').value;
+        const container = document.getElementById('recap-list-container');
+        container.innerHTML = '';
+
+        appState.employees
+            .filter(emp => (emp.name.toLowerCase().includes(search) || emp.role.toLowerCase().includes(search)) && (clusterFilter === 'all' || emp.clusterId === clusterFilter))
+            .map(emp => ({ emp, stats: getEmployeeVoteStats(emp.id, monthKey) }))
+            .sort((a, b) => b.stats.total - a.stats.total)
+            .forEach(({ emp, stats }) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-slate-800 truncate">${emp.name}</h4>
+                            <p class="text-[11px] text-slate-500 truncate">${emp.role} • <span class="text-teal-700 font-semibold">${getClusterLabel(emp.clusterId)}</span></p>
+                        </div>
+                        <div class="text-right shrink-0 bg-teal-50 border border-teal-200 px-3 py-1 rounded-xl">
+                            <p class="text-[9px] font-bold text-teal-600 uppercase">Total</p>
+                            <p class="text-base font-extrabold text-teal-800 leading-tight">${stats.total}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                        <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] font-semibold text-slate-500">Pasien</p><p class="text-sm font-extrabold text-teal-700">${stats.pasien}</p><p class="text-[9px] text-slate-400">${stats.pasienDays}/${TARGET_PATIENT_DAYS_PER_MONTH} hr</p></div>
+                        <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] font-semibold text-slate-500">Pegawai</p><p class="text-sm font-extrabold text-emerald-600">${stats.pegawai}</p><p class="text-[9px] text-slate-400">target 1x/bln</p></div>
+                        <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] font-semibold text-slate-500">Kapus</p><p class="text-sm font-extrabold text-amber-600">${stats.kapus}</p><p class="text-[9px] text-slate-400">target 1x/bln</p></div>
+                    </div>`;
+                container.appendChild(card);
+            });
+    }
+
+    function escapeXmlCell(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function exportRecapToExcel() {
+        if (!canAccessRekap()) return showToast('Export Excel hanya untuk NIP Admin & Kapus.', 'error');
+        const monthKey = getSelectedMonthKey();
+        const clusterFilter = document.getElementById('rekap-cluster-filter')?.value || 'all';
+        const rows = appState.employees
+            .filter(emp => clusterFilter === 'all' || emp.clusterId === clusterFilter)
+            .map(emp => ({ emp, s: getEmployeeVoteStats(emp.id, monthKey) }))
+            .sort((a, b) => b.s.total - a.s.total);
+
+        const tableRows = rows.map(({ emp, s }, idx) => `
+            <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td>${escapeXmlCell(monthKey)}</td>
+                <td>${escapeXmlCell(emp.name)}</td>
+                <td>${escapeXmlCell(emp.role)}</td>
+                <td>${escapeXmlCell(getClusterLabel(emp.clusterId))}</td>
+                <td style="text-align:center;">${s.pasienDays}</td>
+                <td style="text-align:right;">${s.pasien}</td>
+                <td style="text-align:right;">${s.pegawai}</td>
+                <td style="text-align:right;">${s.kapus}</td>
+                <td style="text-align:right;font-weight:bold;">${s.total}</td>
+            </tr>
+        `).join('');
+
+        const excelHtml = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt; }
+                    th { background: #0f766e; color: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; }
+                    td { border: 1px solid #cbd5e1; padding: 5px 8px; }
+                    .title { font-size: 14pt; font-weight: bold; margin-bottom: 4px; }
+                    .meta { font-size: 10pt; color: #475569; margin-bottom: 10px; }
+                </style>
+            </head>
+            <body>
+                <div class="title">Rekap Penilaian Keramahan - Puskesmas Simolawang</div>
+                <div class="meta">Periode: ${escapeXmlCell(monthKey)} | Klaster: ${escapeXmlCell(getClusterLabel(clusterFilter))}</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Bulan</th>
+                            <th>Nama Pegawai</th>
+                            <th>Jabatan</th>
+                            <th>Klaster</th>
+                            <th>Hari Aktif Pasien</th>
+                            <th>Suara Pasien</th>
+                            <th>Suara Pegawai</th>
+                            <th>Suara Kapus</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>${tableRows}</tbody>
+                </table>
+            
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+    // Override exportRecapToExcel untuk menghasilkan .xlsx asli (dengan fallback .xls jika offline)
+    (function upgradeExcelExport() {
+        const origExport = window.exportRecapToExcel;
+        window.exportRecapToExcel = function() {
+            if (!canAccessRekap()) return showToast('Export Excel hanya untuk NIP Admin & Kapus.', 'error');
+            const monthKey = getSelectedMonthKey();
+            const clusterFilter = document.getElementById('rekap-cluster-filter')?.value || 'all';
+            const rows = appState.employees
+                .filter(emp => clusterFilter === 'all' || emp.clusterId === clusterFilter)
+                .map(emp => ({ emp, s: getEmployeeVoteStats(emp.id, monthKey) }))
+                .sort((a, b) => b.s.total - a.s.total);
+
+            if (typeof XLSX === 'undefined') {
+                if (typeof origExport === 'function') return origExport();
+                return;
+            }
+
+            const summaryData = [
+                ['Rekap Penilaian Keramahan - Puskesmas Simolawang'],
+                ['Periode', monthKey, 'Klaster', getClusterLabel(clusterFilter)],
+                [],
+                ['No', 'Bulan', 'Nama Pegawai', 'Jabatan', 'Klaster', 'Hari Aktif Pasien', 'Suara Pasien', 'Suara Pegawai', 'Suara Kapus', 'Total']
+            ];
+
+            rows.forEach(({ emp, s }, idx) => {
+                summaryData.push([
+                    idx + 1,
+                    monthKey,
+                    emp.name,
+                    emp.role,
+                    getClusterLabel(emp.clusterId),
+                    s.pasienDays,
+                    s.pasien,
+                    s.pegawai,
+                    s.kapus,
+                    s.total
+                ]);
+            });
+
+            const detailVotes = appState.votes
+                .filter(v => (v.dateKey || '').startsWith(monthKey))
+                .map(v => {
+                    const emp = appState.employees.find(e => e.id === v.targetEmpId);
+                    return {
+                        ID: v.id,
+                        Tanggal: v.dateKey,
+                        Peran: v.role,
+                        Penilai: v.raterId,
+                        Pegawai: emp ? emp.name : v.targetEmpId,
+                        Klaster: emp ? getClusterLabel(emp.clusterId) : '',
+                        Waktu: v.timestamp || ''
+                    };
+                });
+
+            const wb = XLSX.utils.book_new();
+            const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+            wsSummary['!cols'] = [
+                { wch: 5 }, { wch: 10 }, { wch: 28 }, { wch: 26 }, { wch: 28 },
+                { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 10 }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Rekap Bulanan');
+
+            const wsDetail = XLSX.utils.json_to_sheet(detailVotes);
+            XLSX.utils.book_append_sheet(wb, wsDetail, 'Log Suara');
+
+            XLSX.writeFile(wb, `Rekap_Keramahan_Simolawang_${monthKey}.xlsx`);
+            showToast(`File .xlsx bulan ${monthKey} diunduh.`, 'success');
+        };
+    })();
+</script>
+
+</body>
+            </html>
+        `;
+
+        const blob = new Blob(['\uFEFF' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Rekap_Keramahan_Simolawang_${monthKey}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Excel bulan ${monthKey} diunduh.`, 'success');
+    }
+
+    function confirmResetToday() {
+        if (!canAccessRekap()) return;
+        openConfirmModal('Reset Penilaian Hari Ini?', 'Semua suara hari ini akan dihapus.', () => {
+            const today = getTodayDateKey();
+            appState.votes = appState.votes.filter(v => v.dateKey !== today);
+            saveData(); updatePatientQuotaUI(); renderEmployeeGrid(); renderRecap();
+            showToast('Penilaian hari ini direset.', 'success');
+        });
+    }
+
+    function confirmResetAll() {
+        if (!canAccessRekap()) return;
+        openConfirmModal('Reset Semua Data?', 'Seluruh riwayat suara & pegawai akan dikembalikan ke awal.', () => {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            loggedInEmployee = null; currentSession = null; currentRole = 'pasien';
+            loadData(); switchMainTab('nilai'); updateRoleUI(); renderManageEmployees();
+            showToast('Semua data direset.', 'success');
+        });
+    }
+
+    function saveKapusCredentials(e) {
+        e.preventDefault();
+        if (!canAccessPegawai()) return showToast('Hanya Admin yang dapat mengubah akun Kapus.', 'error');
+        appState.kapusAuth = {
+            ...appState.kapusAuth,
+            username: document.getElementById('kapus-cfg-user').value.trim(),
+            password: document.getElementById('kapus-cfg-pass').value.trim(),
+            nip: DEFAULT_KAPUS_AUTH.nip
+        };
+        saveData(); showToast('Akun Kepala Puskesmas disimpan.', 'success');
+    }
+
+    function escapeHtmlAttr(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderManageEmployees() {
+        document.getElementById('kapus-cfg-user').value = appState.kapusAuth.username;
+        document.getElementById('kapus-cfg-pass').value = appState.kapusAuth.password;
+        const list = document.getElementById('manage-employee-list');
+        document.getElementById('employee-count-badge').textContent = `${appState.employees.length} Pegawai`;
+        list.innerHTML = '';
+        appState.employees.forEach(emp => {
+            const item = document.createElement('div');
+            item.className = 'bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2';
+            item.innerHTML = `
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 truncate">${emp.name}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${emp.role}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span class="text-[10px] font-semibold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-md">${getClusterLabel(emp.clusterId)}</span>
+                        <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${emp.username} / ${emp.password}</span>
+                        <span class="text-[10px] font-bold ${emp.mustChangePassword ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'} px-2 py-0.5 rounded-md">${emp.mustChangePassword ? 'Default' : 'Aman'}</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="resetEmployeePassword('${emp.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">Reset</button>
+                    <button onclick="confirmDeleteEmployee('${emp.id}', '${escapeHtmlAttr(emp.name)}')" class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">✕</button>
+                </div>`;
+            list.appendChild(item);
+        });
+    }
+
+    function resetEmployeePassword(empId) {
+        if (!canAccessPegawai()) return;
+        const emp = appState.employees.find(e => e.id === empId);
+        if (!emp) return;
+        emp.password = '123'; emp.mustChangePassword = true;
+        saveData(); renderManageEmployees(); showToast(`Password ${emp.name} direset ke 123.`, 'warning');
+    }
+
+    function downloadEmployeeTemplateCSV() {
+        const lines = [
+            ['Nama','Jabatan','Klaster','Username','Password','NIP'].join(','),
+            ['dr. Budi Santoso','Dokter Umum','K3','budi','123',''].join(',')
+        ];
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'template_pegawai_simolawang.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function setupCSVDropzone() {
+        const dz = document.getElementById('csv-dropzone');
+        if (!dz) return;
+        ['dragenter','dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('border-teal-500'); }));
+        ['dragleave','drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('border-teal-500'); }));
+        dz.addEventListener('drop', ev => { const f = ev.dataTransfer?.files?.[0]; if (f) readCSVFile(f); });
+    }
+    function handleCSVFileSelect(e) { const f = e.target.files?.[0]; if (f) readCSVFile(f); }
+    function readCSVFile(file) { currentCSVFileName = file.name; const r = new FileReader(); r.onload = ev => parseCSVText(String(ev.target.result || '')); r.readAsText(file, 'UTF-8'); }
+    function splitCSVLine(line, d) { return line.split(d).map(c => c.replace(/^"|"$/g, '').trim()); }
+    function normalizeClusterCode(raw) { const v = String(raw || '').trim().toUpperCase(); return ['K1','K2','K3','K4','LK'].includes(v) ? v : 'LK'; }
+    function parseCSVText(rawText) {
+        const lines = rawText.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        const d = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
+        const start = splitCSVLine(lines[0], d)[0].toLowerCase().includes('nama') ? 1 : 0;
+        parsedCSVRows = lines.slice(start).map(l => {
+            const c = splitCSVLine(l, d);
+            return { name: c[0] || '', role: c[1] || 'Petugas Pelayanan', clusterId: normalizeClusterCode(c[2]), username: c[3] || '', password: c[4] || '123', nip: normalizeNip(c[5] || '') };
+        });
+        recomputeImportPreview();
+    }
+    function getImportMode() { return document.querySelector('input[name="import-mode"]:checked')?.value || 'append'; }
+    function evaluateCSVRows() {
+        const mode = getImportMode();
+        const existing = new Set(mode === 'append' ? appState.employees.map(e => e.username.toLowerCase()) : []);
+        const seen = new Set();
+        const valid = [], skipped = [];
+        parsedCSVRows.forEach(r => {
+            const u = r.username.toLowerCase();
+            if (!r.name || !r.username) skipped.push({ ...r, reason: 'Kosong' });
+            else if (seen.has(u) || (mode === 'append' && existing.has(u))) skipped.push({ ...r, reason: 'Duplikat' });
+            else { seen.add(u); valid.push({ ...r, reason: 'Siap' }); }
+        });
+        return { valid, skipped, mode };
+    }
+    function recomputeImportPreview() {
+        const box = document.getElementById('csv-preview-box');
+        if (!parsedCSVRows.length) return box.classList.add('hidden');
+        const { valid, skipped } = evaluateCSVRows();
+        document.getElementById('csv-preview-filename').textContent = currentCSVFileName || 'data.csv';
+        document.getElementById('csv-valid-count').textContent = valid.length;
+        document.getElementById('csv-skip-count').textContent = skipped.length;
+        document.getElementById('csv-preview-tbody').innerHTML = [...valid, ...skipped].map(r => `<tr><td class="px-2 py-1.5 font-semibold">${r.name || '-'}</td><td class="px-2 py-1.5">${r.clusterId}</td><td class="px-2 py-1.5 font-mono">${r.username || '-'}</td><td class="px-2 py-1.5">${r.reason}</td></tr>`).join('');
+        box.classList.remove('hidden');
+    }
+    function clearCSVImport() { parsedCSVRows = []; currentCSVFileName = ''; document.getElementById('csv-file-input').value = ''; document.getElementById('csv-preview-box').classList.add('hidden'); }
+    function processCSVImport() {
+        if (!canAccessPegawai()) return showToast('Hanya Admin yang dapat mengimpor data pegawai.', 'error');
+        const { valid, mode } = evaluateCSVRows();
+        if (!valid.length) return;
+        const rows = valid.map((r, i) => ({ id: `emp_${Date.now()}_${i}`, name: r.name, role: r.role, clusterId: r.clusterId, username: r.username, password: r.password || '123', mustChangePassword: true }));
+        appState.employees = mode === 'replace' ? rows : [...appState.employees, ...rows];
+        saveData(); clearCSVImport(); renderManageEmployees(); updateRoleUI(); syncEmployeesToCloud();
+        showToast(`Berhasil mengimpor ${rows.length} pegawai.`, 'success');
+    }
+
+    function addNewEmployee(e) {
+        e.preventDefault();
+        if (!canAccessPegawai()) return showToast('Hanya Admin yang dapat menambah pegawai.', 'error');
+        const name = document.getElementById('new-emp-name').value.trim();
+        const role = document.getElementById('new-emp-role').value.trim();
+        const clusterId = document.getElementById('new-emp-cluster').value;
+        const username = document.getElementById('new-emp-user').value.trim();
+        const password = document.getElementById('new-emp-pass').value.trim();
+        if (appState.employees.some(emp => emp.username.toLowerCase() === username.toLowerCase())) return showToast('Username sudah dipakai.', 'error');
+        appState.employees.push({ id: 'emp_' + Date.now(), name, role, clusterId, username, password, mustChangePassword: true });
+        saveData(); e.target.reset(); renderManageEmployees(); renderEmployeeGrid(); syncEmployeesToCloud();
+        showToast(`${name} ditambahkan.`, 'success');
+    }
+
+    function confirmDeleteEmployee(empId, empName) {
+        if (!canAccessPegawai()) return;
+        openConfirmModal('Hapus Pegawai?', `Hapus "${empName}"?`, () => {
+            appState.employees = appState.employees.filter(e => e.id !== empId);
+            appState.votes = appState.votes.filter(v => v.targetEmpId !== empId && v.raterId !== empId);
+            saveData(); renderManageEmployees(); updateRoleUI(); syncEmployeesToCloud();
+        });
+    }
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const styles = { success: 'bg-teal-800 text-white', error: 'bg-red-600 text-white', warning: 'bg-amber-600 text-white' };
+        toast.className = `${styles[type] || styles.success} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold fade-in pointer-events-auto`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 2800);
+    }
+
+    function showUndoToast(message, voteId) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'bg-emerald-700 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 fade-in pointer-events-auto';
+        toast.innerHTML = `<span class="truncate">${message}</span><button type="button" class="bg-white/20 text-white font-extrabold px-2.5 py-1 rounded-lg shrink-0">Batal</button>`;
+        toast.querySelector('button').onclick = () => undoVote(voteId, toast);
+        container.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4000);
+    }
+
+    function openConfirmModal(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        const m = document.getElementById('confirm-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeConfirmModal() { const m = document.getElementById('confirm-modal'); m.classList.add('hidden'); m.classList.remove('flex'); confirmCallback = null; }
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirmModal(); });
+    function openInfoModal() { const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeInfoModal() { const m = document.getElementById('info-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    window.onload = initApp;
+</script>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+    // Override exportRecapToExcel untuk menghasilkan .xlsx asli (dengan fallback .xls jika offline)
+    (function upgradeExcelExport() {
+        const origExport = window.exportRecapToExcel;
+        window.exportRecapToExcel = function() {
+            if (!canAccessRekap()) return showToast('Export Excel hanya untuk NIP Admin & Kapus.', 'error');
+            const monthKey = getSelectedMonthKey();
+            const clusterFilter = document.getElementById('rekap-cluster-filter')?.value || 'all';
+            const rows = appState.employees
+                .filter(emp => clusterFilter === 'all' || emp.clusterId === clusterFilter)
+                .map(emp => ({ emp, s: getEmployeeVoteStats(emp.id, monthKey) }))
+                .sort((a, b) => b.s.total - a.s.total);
+
+            if (typeof XLSX === 'undefined') {
+                if (typeof origExport === 'function') return origExport();
+                return;
+            }
+
+            const summaryData = [
+                ['Rekap Penilaian Keramahan - Puskesmas Simolawang'],
+                ['Periode', monthKey, 'Klaster', getClusterLabel(clusterFilter)],
+                [],
+                ['No', 'Bulan', 'Nama Pegawai', 'Jabatan', 'Klaster', 'Hari Aktif Pasien', 'Suara Pasien', 'Suara Pegawai', 'Suara Kapus', 'Total']
+            ];
+
+            rows.forEach(({ emp, s }, idx) => {
+                summaryData.push([
+                    idx + 1,
+                    monthKey,
+                    emp.name,
+                    emp.role,
+                    getClusterLabel(emp.clusterId),
+                    s.pasienDays,
+                    s.pasien,
+                    s.pegawai,
+                    s.kapus,
+                    s.total
+                ]);
+            });
+
+            const detailVotes = appState.votes
+                .filter(v => (v.dateKey || '').startsWith(monthKey))
+                .map(v => {
+                    const emp = appState.employees.find(e => e.id === v.targetEmpId);
+                    return {
+                        ID: v.id,
+                        Tanggal: v.dateKey,
+                        Peran: v.role,
+                        Penilai: v.raterId,
+                        Pegawai: emp ? emp.name : v.targetEmpId,
+                        Klaster: emp ? getClusterLabel(emp.clusterId) : '',
+                        Waktu: v.timestamp || ''
+                    };
+                });
+
+            const wb = XLSX.utils.book_new();
+            const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+            wsSummary['!cols'] = [
+                { wch: 5 }, { wch: 10 }, { wch: 28 }, { wch: 26 }, { wch: 28 },
+                { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 10 }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Rekap Bulanan');
+
+            const wsDetail = XLSX.utils.json_to_sheet(detailVotes);
+            XLSX.utils.book_append_sheet(wb, wsDetail, 'Log Suara');
+
+            XLSX.writeFile(wb, `Rekap_Keramahan_Simolawang_${monthKey}.xlsx`);
+            showToast(`File .xlsx bulan ${monthKey} diunduh.`, 'success');
+        };
+    })();
+</script>
+
+</body>
+</html>
