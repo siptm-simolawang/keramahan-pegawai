@@ -1,48 +1,31 @@
 const SHEET_VOTES = 'Votes';
 const SHEET_EMPLOYEES = 'Employees';
 
+const VOTE_HEADERS = [
+  'id', 'dateKey', 'monthKey', 'role', 'raterId', 'deviceId',
+  'targetEmpId', 'targetEmpName', 'clusterId', 'timestamp', 'clientVersion', 'updatedAt'
+];
+
+const EMP_HEADERS = [
+  'id', 'name', 'role', 'clusterId', 'username', 'clientVersion', 'updatedAt'
+];
+
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || 'votes';
+
     if (action === 'votes') {
-      const sheet = getOrCreateSheet_(SHEET_VOTES, [
-        'id', 'dateKey', 'monthKey', 'role', 'raterId', 'deviceId',
-        'targetEmpId', 'targetEmpName', 'clusterId', 'timestamp', 'clientVersion', 'updatedAt'
-      ]);
-      const values = sheet.getDataRange().getValues();
-      const votes = [];
-      if (values.length > 1) {
-        const headers = values[0];
-        for (let i = 1; i < values.length; i++) {
-          const row = values[i];
-          if (!row[0]) continue;
-          const obj = {};
-          for (let j = 0; j < headers.length; j++) obj[headers[j]] = row[j];
-          votes.push(obj);
-        }
-      }
-      return jsonOut_({ ok: true, votes: votes });
+      const votes = readVotes_();
+      const employees = readEmployees_();
+      return jsonOut_({ ok: true, votes: votes, employees: employees });
     }
 
     if (action === 'employees') {
-      const sheet = getOrCreateSheet_(SHEET_EMPLOYEES, [
-        'id', 'name', 'role', 'clusterId', 'username', 'clientVersion', 'updatedAt'
-      ]);
-      const values = sheet.getDataRange().getValues();
-      const employees = [];
-      if (values.length > 1) {
-        for (let i = 1; i < values.length; i++) {
-          const row = values[i];
-          if (!row[0]) continue;
-          employees.push({
-            id: row[0], name: row[1], role: row[2], clusterId: row[3], username: row[4]
-          });
-        }
-      }
+      const employees = readEmployees_();
       return jsonOut_({ ok: true, employees: employees });
     }
 
-    return jsonOut_({ ok: false, error: 'Unknown action' });
+    return jsonOut_({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
   }
@@ -61,14 +44,21 @@ function doPost(e) {
     if (action === 'vote') {
       const v = payload.vote || {};
       if (!v.id) return jsonOut_({ ok: false, error: 'Missing vote.id' });
-      const sheet = getOrCreateSheet_(SHEET_VOTES, [
-        'id', 'dateKey', 'monthKey', 'role', 'raterId', 'deviceId',
-        'targetEmpId', 'targetEmpName', 'clusterId', 'timestamp', 'clientVersion', 'updatedAt'
-      ]);
+
+      const sheet = getOrCreateSheet_(SHEET_VOTES, VOTE_HEADERS);
       upsertById_(sheet, v.id, [
-        v.id, v.dateKey || '', v.monthKey || String(v.dateKey || '').slice(0, 7),
-        v.role || '', v.raterId || '', v.deviceId || '', v.targetEmpId || '',
-        v.targetEmpName || '', v.clusterId || '', v.timestamp || nowIso, clientVersion, nowIso
+        v.id,
+        v.dateKey || '',
+        v.monthKey || String(v.dateKey || '').slice(0, 7),
+        v.role || '',
+        v.raterId || '',
+        v.deviceId || '',
+        v.targetEmpId || '',
+        v.targetEmpName || '',
+        v.clusterId || '',
+        v.timestamp || nowIso,
+        clientVersion,
+        nowIso
       ]);
       return jsonOut_({ ok: true, id: v.id });
     }
@@ -76,26 +66,32 @@ function doPost(e) {
     if (action === 'deleteVote') {
       const id = payload.id || '';
       if (!id) return jsonOut_({ ok: false, error: 'Missing id' });
-      const sheet = getOrCreateSheet_(SHEET_VOTES, [
-        'id', 'dateKey', 'monthKey', 'role', 'raterId', 'deviceId',
-        'targetEmpId', 'targetEmpName', 'clusterId', 'timestamp', 'clientVersion', 'updatedAt'
-      ]);
+
+      const sheet = getOrCreateSheet_(SHEET_VOTES, VOTE_HEADERS);
       return jsonOut_({ ok: true, deleted: deleteById_(sheet, id), id: id });
     }
 
     if (action === 'syncEmployees') {
       const list = Array.isArray(payload.employees) ? payload.employees : [];
-      const sheet = getOrCreateSheet_(SHEET_EMPLOYEES, [
-        'id', 'name', 'role', 'clusterId', 'username', 'clientVersion', 'updatedAt'
-      ]);
+      const sheet = getOrCreateSheet_(SHEET_EMPLOYEES, EMP_HEADERS);
       sheet.clearContents();
-      const headers = ['id', 'name', 'role', 'clusterId', 'username', 'clientVersion', 'updatedAt'];
-      const rows = [headers];
+
+      const rows = [EMP_HEADERS];
       list.forEach(emp => {
         if (!emp || !emp.id) return;
-        rows.push([emp.id, emp.name || '', emp.role || '', emp.clusterId || 'LK', emp.username || '', clientVersion, nowIso]);
+        rows.push([
+          emp.id,
+          emp.name || '',
+          emp.role || '',
+          emp.clusterId || 'LK',
+          emp.username || '',
+          clientVersion,
+          nowIso
+        ]);
       });
-      sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+
+      sheet.getRange(1, 1, rows.length, EMP_HEADERS.length).setValues(rows);
+      sheet.setFrozenRows(1);
       return jsonOut_({ ok: true, count: rows.length - 1 });
     }
 
@@ -105,6 +101,45 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function readVotes_() {
+  const sheet = getOrCreateSheet_(SHEET_VOTES, VOTE_HEADERS);
+  const values = sheet.getDataRange().getValues();
+  const votes = [];
+  if (values.length > 1) {
+    const headers = values[0];
+    for (let i = 1; i < values.length; i++) {
+      const row = values[i];
+      if (!row[0]) continue;
+      const obj = {};
+      for (let j = 0; j < headers.length; j++) {
+        obj[headers[j]] = row[j];
+      }
+      votes.push(obj);
+    }
+  }
+  return votes;
+}
+
+function readEmployees_() {
+  const sheet = getOrCreateSheet_(SHEET_EMPLOYEES, EMP_HEADERS);
+  const values = sheet.getDataRange().getValues();
+  const employees = [];
+  if (values.length > 1) {
+    for (let i = 1; i < values.length; i++) {
+      const row = values[i];
+      if (!row[0]) continue;
+      employees.push({
+        id: row[0],
+        name: row[1],
+        role: row[2],
+        clusterId: row[3],
+        username: row[4]
+      });
+    }
+  }
+  return employees;
 }
 
 function getOrCreateSheet_(name, headers) {
@@ -146,5 +181,7 @@ function deleteById_(sheet, id) {
 }
 
 function jsonOut_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
