@@ -183,7 +183,7 @@
 
             <!-- Filter Klaster -->
             <div class="space-y-1.5">
-                <div id="cluster-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="cluster-chips" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
             </div>
 
             <div class="flex items-center justify-between px-1">
@@ -456,10 +456,7 @@
             </div>
         </form>
 
-        <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600">
-            <summary class="font-bold text-teal-700 cursor-pointer select-none">Lihat contoh akun login (demo)</summary>
-            <div id="login-demo-accounts" class="mt-2 space-y-1 max-h-36 overflow-y-auto pr-1"></div>
-        </details>
+
     </div>
 </div>
 
@@ -935,22 +932,17 @@
             nipWrap.classList.remove('hidden');
             title.textContent = 'Login Admin';
             subtitle.textContent = 'Masukkan username, password, dan NIP Admin.';
-            demoBox.innerHTML = `<div class="flex justify-between py-1"><span><strong>Admin</strong></span><span class="font-mono text-teal-700">${appState.adminAuth.username} / ${appState.adminAuth.password} • ${appState.adminAuth.nip}</span></div>`;
+            if (demoBox) demoBox.innerHTML = '';
         } else if (role === 'kapus') {
             nipWrap.classList.remove('hidden');
             title.textContent = 'Login Kepala Puskesmas';
             subtitle.textContent = 'Masukkan username, password, dan NIP Kapus.';
-            demoBox.innerHTML = `<div class="flex justify-between py-1"><span><strong>Kapus</strong></span><span class="font-mono text-teal-700">${appState.kapusAuth.username} / ${appState.kapusAuth.password} • ${appState.kapusAuth.nip}</span></div>`;
+            if (demoBox) demoBox.innerHTML = '';
         } else {
             nipWrap.classList.add('hidden');
             title.textContent = 'Login Sesama Pegawai';
             subtitle.textContent = 'Masuk menggunakan akun pegawai Anda.';
-            demoBox.innerHTML = appState.employees.map(e => `
-                <div class="flex justify-between gap-2 py-1 border-b border-slate-200/70 last:border-b-0">
-                    <span class="truncate">${e.name}</span>
-                    <span class="font-mono text-teal-700 shrink-0">${e.username} / ${e.password}</span>
-                </div>
-            `).join('');
+            if (demoBox) demoBox.innerHTML = '';
         }
 
         const modal = document.getElementById('login-modal');
@@ -1131,8 +1123,8 @@
             chip.type = 'button';
             chip.onclick = () => { selectedCluster = c.id; renderClusterChips(); renderEmployeeGrid(); };
             chip.className = active
-                ? 'px-3.5 py-2 rounded-full text-xs font-bold bg-teal-700 text-white shadow-sm whitespace-nowrap shrink-0 transition'
-                : 'px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap shrink-0 transition';
+                ? 'px-3 py-1.5 rounded-full text-[11px] font-bold bg-teal-700 text-white shadow-sm transition'
+                : 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
             chip.textContent = c.label;
             container.appendChild(chip);
         });
